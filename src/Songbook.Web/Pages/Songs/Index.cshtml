@@ -4,6 +4,12 @@
 
 <h1 class="mb-3">@T["Title"]</h1>
 
+@if (!string.IsNullOrWhiteSpace(Model.Q) && !Model.SongList.Any())
+{
+    <p class="text-muted">@T["NoResults", Model.Q]</p>
+}
+else
+{
 <table class="table table-hover">
     <thead>
         <tr>
@@ -45,5 +51,6 @@
 }
     </tbody>
 </table>
+}
 
 <a asp-page="Create" class="btn btn-primary">@T["AddSongButton"]</a>

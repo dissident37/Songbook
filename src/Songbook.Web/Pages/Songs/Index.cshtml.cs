@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Songbook.Web.Data;
 using Songbook.Web.Models;
@@ -17,6 +18,10 @@ public class SongIndexModel : PageModel
 
     public IList<Song> SongList { get; set; } = [];
     public bool IsAdmin => User.IsInRole("Admin");
+
+    // Suchbegriff aus dem Suchfeld im Header
+    [BindProperty(SupportsGet = true)]
+    public string? Q { get; set; }
 
     public async Task OnGetAsync()
     {
@@ -38,6 +43,17 @@ public class SongIndexModel : PageModel
             }
         }
 
+        // Jedes Wort muss im Titel oder beim Interpreten vorkommen; "е" findet auch "ё"
+        foreach (var word in Normalize(Q).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        {
+            query = query.Where(s =>
+                s.Title.ToLower().Replace("ё", "е").Contains(word) ||
+                s.Artist.Name.ToLower().Replace("ё", "е").Contains(word));
+        }
+
         SongList = await query.ToListAsync();
     }
+
+    private static string Normalize(string? text) =>
+        (text ?? "").ToLowerInvariant().Replace("ё", "е");
 }

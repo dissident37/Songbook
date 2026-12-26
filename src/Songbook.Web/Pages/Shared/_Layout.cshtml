@@ -71,8 +71,8 @@
                         </a>
                     </li>
                 </ul>
-                <form class="col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3" role="search"> <input type="search"
-                        class="form-control" placeholder="@L["SearchPlaceholder"]" aria-label="@L["SearchPlaceholder"]"> </form>
+                <form method="get" asp-page="/Songs/Index" class="col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3" role="search"> <input type="search"
+                        name="q" value="@Context.Request.Query["q"]" class="form-control" placeholder="@L["SearchPlaceholder"]" aria-label="@L["SearchPlaceholder"]"> </form>
                 <form method="get" asp-page="/SetCulture" class="d-flex align-items-center me-3">
                     @{
                         var currentUiCulture = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;

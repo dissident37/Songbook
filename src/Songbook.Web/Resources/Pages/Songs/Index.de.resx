@@ -30,4 +30,7 @@
   <data name="AddSongButton" xml:space="preserve">
     <value>+ Lied hinzufuegen</value>
   </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>Keine Lieder gefunden: „{0}“</value>
+  </data>
 </root>

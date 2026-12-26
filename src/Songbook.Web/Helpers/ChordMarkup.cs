@@ -25,8 +25,47 @@ public static class ChordMarkup
     private static readonly Regex FretRegex = new(@"[xX]|\d+(?=\))|\d", RegexOptions.Compiled);
     private static readonly Regex BarreRegex = new(@"барр|barr", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+    // Аккорды, которые в английском и немецком тексте бывают обычными словами: «A day», «Am Fenster», «Ab heute»
+    private static readonly Regex WordLikeRegex = new(@"^(?:[A-G]|[AE]m|Ab)$", RegexOptions.Compiled);
+
+    // Латинские слова, кроме аккордов, ладов (xx0232) и подписей вроде «Intro: Am» или «135 BPM»
+    private static readonly Regex LatinWordRegex =
+        new($@"(?<![\p{{L}}#])(?!{Chord}(?![\p{{L}}\d#])|[xX]+(?!\p{{L}})|(?i:intro|outro|verse|strophe|chorus|refrain|bridge|solo|coda|ending|schluss|einleitung|zwischenspiel|interlude|pre|capo|kapo|key|tonart|tuning|bpm|barre|sus|maj|min|dim|aug|add)(?!\p{{L}}))[A-Za-zÀ-ÖØ-öø-ɏ]{{2,}}",
+            RegexOptions.Compiled);
+
+    private static readonly Regex CyrillicRegex = new(@"\p{IsCyrillic}", RegexOptions.Compiled);
+
     public static List<string> FindChordNames(string content) =>
-        ChordRegex.Matches(content).Select(m => m.Value).Distinct(StringComparer.Ordinal).ToList();
+        FindChords(content).Select(c => c.Name).Distinct(StringComparer.Ordinal).ToList();
+
+    private static IEnumerable<(int Index, string Name)> FindChords(string content)
+    {
+        var lineStart = 0;
+        foreach (var line in content.Split('\n'))
+        {
+            var chords = ChordRegex.Matches(line);
+            var isText = IsLatinText(line, chords.Count(m => !IsBracketed(line, m)));
+
+            foreach (Match m in chords)
+            {
+                if (!isText || IsBracketed(line, m) || !WordLikeRegex.IsMatch(m.Value))
+                    yield return (lineStart + m.Index, m.Value);
+            }
+
+            lineStart += line.Length + 1;
+        }
+    }
+
+    // Слов не меньше, чем аккордов, — это текст, а не строка аккордов. В русских строках латиница и есть аккорды
+    private static bool IsLatinText(string line, int chordCount) =>
+        chordCount > 0 && !CyrillicRegex.IsMatch(line) && LatinWordRegex.Matches(line).Count >= chordCount;
+
+    // «[Am]» — всегда аккорд
+    private static bool IsBracketed(string line, Match m)
+    {
+        var end = m.Index + m.Length;
+        return m.Index > 0 && line[m.Index - 1] == '[' && end < line.Length && line[end] == ']';
+    }
 
     /// <summary>
     /// Аппликатуры по имени аккорда в порядке таблицы. Scope — подпись варианта и строка над таблицей
@@ -70,14 +109,14 @@ public static class ChordMarkup
         var sb = new StringBuilder();
         int last = 0;
 
-        foreach (Match m in ChordRegex.Matches(content))
+        foreach (var chord in FindChords(content))
         {
-            if (m.Index > last)
-                sb.Append(HtmlEncoder.Default.Encode(content[last..m.Index]));
+            if (chord.Index > last)
+                sb.Append(HtmlEncoder.Default.Encode(content[last..chord.Index]));
 
-            var name = HtmlEncoder.Default.Encode(m.Value);
+            var name = HtmlEncoder.Default.Encode(chord.Name);
             sb.Append($"""<span class="chord" data-chord="{name}">{name}</span>""");
-            last = m.Index + m.Length;
+            last = chord.Index + chord.Name.Length;
         }
 
         if (last < content.Length)
