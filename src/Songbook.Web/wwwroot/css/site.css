@@ -308,7 +308,6 @@ pre.song-text {
 .chord-group-name {
     font-weight: 700;
     font-size: 0.7rem;
-    text-transform: uppercase;
     color: var(--sb-chord);
     text-align: center;
     margin-bottom: 0.15rem;

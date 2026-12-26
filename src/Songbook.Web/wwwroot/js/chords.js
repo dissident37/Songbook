@@ -54,11 +54,104 @@
         return null;
     }
 
-    // Anzeige: frets[0]=tiefe E ... frets[5]=hohe E -> Notation "x32010"
-    function fretNotation(frets) {
+    // --- Eigene Griffe aus der Tabelle im Songtext (siehe ChordMarkup.ParseVoicings) ---
+
+    // Songteile, nach denen eine Griffvariante gewaehlt wird ("Am7 в припеве", "Куплет — ...")
+    var PRE_CHORUS = /предприпев|pre-?chorus/gi;
+    var PARTS = {
+        intro: /вступлен|интро|intro|einleitung/i,
+        verse: /куплет|verse|strophe/i,
+        chorus: /припев|chorus|refrain/i,
+        bridge: /бридж|bridge/i,
+        solo: /соло|solo/i,
+        interlude: /проигрыш|interlude|zwischenspiel/i,
+        end: /кон(ец|ц)|аутро|outro|ending|schluss/i
+    };
+
+    function partsOf(text) {
+        var parts = [];
+        var rest = text.replace(PRE_CHORUS, function () { parts.push('prechorus'); return ' '; });
+        for (var key in PARTS) {
+            if (PARTS[key].test(rest)) parts.push(key);
+        }
+        return parts;
+    }
+
+    // Absolute Buende -> Format der chords-db (relativ zu baseFret)
+    function toPosition(voicing) {
+        var fretted = voicing.frets.filter(function (f) { return f > 0; });
+        var max = Math.max.apply(null, fretted.concat(0));
+        var min = Math.min.apply(null, fretted.concat(max));
+        var baseFret = max <= 5 ? 1 : min;
+        // Mehr als vier gegriffene Saiten gehen nur mit Barré
+        var barre = fretted.length > 1 && (voicing.barre || fretted.length > 4);
+        return {
+            frets: voicing.frets.map(function (f) { return f > 0 ? f - baseFret + 1 : f; }),
+            baseFret: baseFret,
+            barres: barre ? [min - baseFret + 1] : [],
+            parts: partsOf(voicing.scope || '')
+        };
+    }
+
+    function readOwnVoicings() {
+        var own = {};
+        var node = document.getElementById('song-voicings');
+        if (!node) return own;
+        try {
+            var data = JSON.parse(node.textContent);
+            Object.keys(data).forEach(function (name) { own[name] = data[name].map(toPosition); });
+        } catch (e) {
+            console.error('[chords] Griffe im Song unlesbar:', e);
+        }
+        return own;
+    }
+
+    // Merkt an jedem Akkord-Span, in welchem Songteil er steht ("[Припев 1]" oder Schema-Zeile
+    // "Припев    C | G"); in der Griffe-Tabelle selbst den Griff aus derselben Zeile
+    function markParts(songText) {
+        var line = '', parts = [];
+        songText.childNodes.forEach(function (node) {
+            if (node.nodeType === 1) {
+                var label = /^\s*(\S.*?)\s{2,}$/.exec(line);
+                var labelParts = label ? partsOf(label[1]) : [];
+                if (labelParts.length) parts = labelParts;
+                node.chordParts = parts;
+
+                var next = node.nextSibling ? node.nextSibling.textContent : '';
+                var row = !line.trim() && /^[^\n|]*?\s{2,}((?:[xX]|\d|\(\d{1,2}\)){6})(?=\s|$)/.exec(next);
+                if (row) node.chordFrets = row[1].toLowerCase();
+            }
+            var pieces = node.textContent.split('\n');
+            for (var i = 0; i < pieces.length; i++) {
+                if (i > 0) {
+                    var header = /^\s*\[([^\]]+)\]/.exec(line);
+                    var found = header ? partsOf(header[1]) : [];
+                    if (found.length) parts = found;
+                    else if (/^\s*[─—-]{5,}\s*$/.test(line)) parts = [];
+                    line = '';
+                }
+                line += pieces[i];
+            }
+        });
+    }
+
+    // Variante fuer diese Stelle im Song; sonst die im Panel gewaehlte
+    function positionFor(state, span) {
+        var parts = span.chordParts || [];
+        var exact = state.positions.filter(function (p) { return fretNotation(p) === span.chordFrets; })[0];
+        var byPart = state.positions.filter(function (p) {
+            return p.parts && p.parts.some(function (part) { return parts.indexOf(part) !== -1; });
+        })[0];
+        return exact || byPart || state.positions[state.index];
+    }
+
+    // Anzeige: tiefe E ... hohe E -> Notation "x32010", echte Buende (nicht relativ zu baseFret)
+    function fretNotation(position) {
+        var frets = position.frets;
+        var offset = (position.baseFret || 1) - 1;
         var out = '';
         for (var i = 0; i < frets.length; i++) {
-            var f = frets[i];
+            var f = frets[i] > 0 ? frets[i] + offset : frets[i];
             if (f === -1) out += 'x';
             else if (f >= 10) out += '(' + f + ')';
             else out += String(f);
@@ -212,8 +305,7 @@
         return svg;
     }
 
-    function renderGroup(container, db, name) {
-        var positions = getPositions(db, name);
+    function renderGroup(container, positions, name) {
         if (!positions || !positions.length) {
             console.warn('[chords] nicht gefunden:', name);
             return null;
@@ -266,7 +358,7 @@
             var pos = state.positions[state.index];
             diag.innerHTML = '';
             diag.appendChild(renderDiagram(pos));
-            notation.textContent = fretNotation(pos.frets);
+            notation.textContent = fretNotation(pos);
             if (counter) {
                 counter.textContent = (state.index + 1) + ' / ' + state.positions.length;
             }
@@ -276,7 +368,7 @@
         return state;
     }
 
-    function setupTooltip(stateMap) {
+    function setupTooltip(stateMap, db) {
         var songBody = document.querySelector('.song-body');
         if (!songBody) return;
 
@@ -289,8 +381,13 @@
         function show(span) {
             var name = span.dataset.chord;
             var state = stateMap[name];
-            if (!state) return;
-            var pos = state.positions[state.index];
+            if (!state) {
+                // Akkord steht nicht im Panel (z. B. fehlt in der Tabelle des Songs)
+                var positions = db && getPositions(db, name);
+                if (!positions || !positions.length) { tooltip.style.display = 'none'; return; }
+                state = stateMap[name] = { positions: positions, index: 0, name: name };
+            }
+            var pos = positionFor(state, span);
 
             tooltip.innerHTML = '';
             var title = document.createElement('div');
@@ -300,7 +397,7 @@
             tooltip.appendChild(renderDiagram(pos));
             var notation = document.createElement('div');
             notation.className = 'chord-notation';
-            notation.textContent = fretNotation(pos.frets);
+            notation.textContent = fretNotation(pos);
             tooltip.appendChild(notation);
             tooltip.style.display = 'block';
 
@@ -334,21 +431,26 @@
         var containers = document.querySelectorAll('.chord-diagram[data-chord-name]');
         if (!containers.length) return;
 
+        var own = readOwnVoicings();
+        var songText = document.querySelector('.song-text');
+        if (songText) markParts(songText);
+
         fetch('/data/guitar.json')
             .then(function (r) {
                 if (!r.ok) throw new Error('HTTP ' + r.status);
                 return r.json();
             })
+            .catch(function (e) { console.error('[chords] fetch Fehler:', e); return null; })
             .then(function (db) {
                 var stateMap = {};
                 containers.forEach(function (c) {
                     var name = c.getAttribute('data-chord-name');
-                    var state = renderGroup(c, db, name);
+                    var positions = own[name] || (db && getPositions(db, name));
+                    var state = renderGroup(c, positions, name);
                     if (state) stateMap[name] = state;
                 });
-                setupTooltip(stateMap);
-            })
-            .catch(function (e) { console.error('[chords] fetch Fehler:', e); });
+                setupTooltip(stateMap, db);
+            });
     }
 
     if (document.readyState === 'loading') {
