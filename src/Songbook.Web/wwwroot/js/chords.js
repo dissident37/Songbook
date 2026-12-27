@@ -12,6 +12,7 @@
         ['m', 'minor'], ['7', '7'], ['9', '9'],
         ['11', '11'], ['13', '13'], ['6', '6'],
         ['69', '69'], ['5', '5'], ['', 'major'],
+        ['add9', 'add9'], ['add11', 'add11'], ['madd9', 'madd9'],
     ];
 
     var KEY_MAP = {
@@ -37,6 +38,8 @@
                 for (var j = 0; j < SUFFIX_MAP.length; j++) {
                     if (rest === SUFFIX_MAP[j][0]) return { key: key, suffix: SUFFIX_MAP[j][1] };
                 }
+                // G/B, Am/G: in der chords-db heisst das Suffix "/B" bzw. "m/G"
+                if (/^m?\/[A-G][#b]?$/.test(rest)) return { key: key, suffix: rest };
                 return null;
             }
         }
@@ -135,14 +138,16 @@
         });
     }
 
-    // Variante fuer diese Stelle im Song; sonst die im Panel gewaehlte
+    // In der Griffe-Tabelle der Griff aus der Zeile; sonst die im Panel gewaehlte Variante,
+    // und solange nichts gewaehlt ist (index 0), die Variante des Songs fuer diese Stelle
     function positionFor(state, span) {
         var parts = span.chordParts || [];
         var exact = state.positions.filter(function (p) { return fretNotation(p) === span.chordFrets; })[0];
         var byPart = state.positions.filter(function (p) {
             return p.parts && p.parts.some(function (part) { return parts.indexOf(part) !== -1; });
         })[0];
-        return exact || byPart || state.positions[state.index];
+        if (exact) return exact;
+        return (state.index === 0 && byPart) || state.positions[state.index];
     }
 
     // Anzeige: tiefe E ... hohe E -> Notation "x32010", echte Buende (nicht relativ zu baseFret)
@@ -157,6 +162,39 @@
             else out += String(f);
         }
         return out;
+    }
+
+    // Griffe aus dem Song zuerst, danach die uebrigen aus der chords-db zur Auswahl
+    function mergePositions(own, others) {
+        var seen = {};
+        own.forEach(function (p) { seen[fretNotation(p)] = true; });
+        return own.concat(others.filter(function (p) {
+            var notation = fretNotation(p);
+            if (seen[notation]) return false;
+            seen[notation] = true;
+            return true;
+        }));
+    }
+
+    // --- Gewaehlte Griffe je Song, z. B. { "Am7": "x02013" }; gespeichert nur in diesem Browser ---
+
+    function loadChoices(key) {
+        try {
+            return JSON.parse(localStorage.getItem(key)) || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveChoice(key, state) {
+        var choices = loadChoices(key);
+        if (state.index > 0) choices[state.name] = fretNotation(state.positions[state.index]);
+        else delete choices[state.name];
+        try {
+            localStorage.setItem(key, JSON.stringify(choices));
+        } catch (e) {
+            // Speicher gesperrt: Auswahl gilt nur bis zum Neuladen
+        }
     }
 
     function el(tag, attrs) {
@@ -305,13 +343,14 @@
         return svg;
     }
 
-    function renderGroup(container, positions, name) {
+    function renderGroup(container, positions, name, choice, onChoose) {
         if (!positions || !positions.length) {
             console.warn('[chords] nicht gefunden:', name);
             return null;
         }
 
-        var state = { positions: positions, index: 0, name: name };
+        var chosen = positions.map(fretNotation).indexOf(choice);
+        var state = { positions: positions, index: Math.max(chosen, 0), name: name };
 
         var diag = document.createElement('div');
         diag.className = 'chord-diagram-svg';
@@ -346,11 +385,13 @@
                 e.stopPropagation();
                 state.index = (state.index - 1 + state.positions.length) % state.positions.length;
                 update();
+                onChoose(state);
             });
             next.addEventListener('click', function (e) {
                 e.stopPropagation();
                 state.index = (state.index + 1) % state.positions.length;
                 update();
+                onChoose(state);
             });
         }
 
@@ -432,6 +473,8 @@
         if (!containers.length) return;
 
         var own = readOwnVoicings();
+        var choiceKey = 'sb-chord-choice-' + document.getElementById('chord-panel').dataset.songId;
+        var choices = loadChoices(choiceKey);
         var songText = document.querySelector('.song-text');
         if (songText) markParts(songText);
 
@@ -445,8 +488,8 @@
                 var stateMap = {};
                 containers.forEach(function (c) {
                     var name = c.getAttribute('data-chord-name');
-                    var positions = own[name] || (db && getPositions(db, name));
-                    var state = renderGroup(c, positions, name);
+                    var positions = mergePositions(own[name] || [], (db && getPositions(db, name)) || []);
+                    var state = renderGroup(c, positions, name, choices[name], function (s) { saveChoice(choiceKey, s); });
                     if (state) stateMap[name] = state;
                 });
                 setupTooltip(stateMap, db);

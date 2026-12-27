@@ -46,7 +46,7 @@
 
     @if (Model.SongChordNames.Any())
     {
-        <aside class="chord-panel" id="chord-panel">
+        <aside class="chord-panel" id="chord-panel" data-song-id="@Model.Song.Id">
             <div class="chord-panel-title">Аккорды</div>
 
             @foreach (var name in Model.SongChordNames)
