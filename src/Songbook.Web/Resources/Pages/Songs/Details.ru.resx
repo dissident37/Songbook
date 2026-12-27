@@ -12,4 +12,8 @@
   <data name="ModerationStatusLabel" xml:space="preserve"><value>Модерация</value></data>
   <data name="HiddenBadge" xml:space="preserve"><value>Скрыта</value></data>
   <data name="HiddenReasonLabel" xml:space="preserve"><value>Причина</value></data>
+  <data name="AutoScrollStart" xml:space="preserve"><value>Автопрокрутка</value></data>
+  <data name="AutoScrollPause" xml:space="preserve"><value>Пауза</value></data>
+  <data name="AutoScrollSlower" xml:space="preserve"><value>Медленнее</value></data>
+  <data name="AutoScrollFaster" xml:space="preserve"><value>Быстрее</value></data>
 </root>

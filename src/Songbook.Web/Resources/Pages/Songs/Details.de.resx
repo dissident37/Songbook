@@ -12,4 +12,8 @@
   <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="Delete" xml:space="preserve"><value>Loeschen</value></data>
   <data name="BackToList" xml:space="preserve"><value>Zurueck zur Liste</value></data>
+  <data name="AutoScrollStart" xml:space="preserve"><value>Automatisch scrollen</value></data>
+  <data name="AutoScrollPause" xml:space="preserve"><value>Pause</value></data>
+  <data name="AutoScrollSlower" xml:space="preserve"><value>Langsamer</value></data>
+  <data name="AutoScrollFaster" xml:space="preserve"><value>Schneller</value></data>
 </root>

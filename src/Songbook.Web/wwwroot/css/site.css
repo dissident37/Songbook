@@ -407,6 +407,48 @@ span.chord.is-active {
 [data-song-theme="light"] span.chord { color: #b87800; border-bottom-color: #b87800; }
 [data-song-theme="light"] span.chord.is-active { background-color: rgba(184, 120, 0, 0.12); }
 
+/* --- Панель автопрокрутки --- */
+.autoscroll {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.35rem;
+    background-color: var(--sb-bg-card);
+    border: 1px solid var(--sb-border);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+.autoscroll[hidden] { display: none; }
+.autoscroll.is-running { border-color: var(--sb-chord); }
+.autoscroll-toggle { min-height: 44px; }
+.autoscroll-btn {
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: var(--sb-text);
+    font-size: 1.5rem;
+    line-height: 1;
+    touch-action: manipulation;
+}
+.autoscroll-btn:hover:not(:disabled) { color: var(--sb-chord); }
+.autoscroll-btn:disabled { opacity: 0.35; }
+.autoscroll-level {
+    min-width: 1.5em;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+/* На телефоне панель не должна закрывать ссылки футера */
+@media (max-width: 767px) {
+    body:has(.autoscroll:not([hidden])) .footer { padding-bottom: 5rem; }
+}
+
 /* --- Theme-Toggle-Button --- */
 .btn-theme-toggle {
     background: transparent;

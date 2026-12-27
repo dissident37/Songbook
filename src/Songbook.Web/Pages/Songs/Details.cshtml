@@ -82,9 +82,22 @@
 </div>
 
 @section Scripts {
+    @* Панель автопрокрутки: здесь она прямо в body, иначе её перекрывает футер. Показывает её autoscroll.js *@
+    <div class="autoscroll" id="autoscroll" data-song-id="@Model.Song.Id" hidden>
+        <button type="button" class="btn btn-primary autoscroll-toggle"
+                data-label-start="@T["AutoScrollStart"].Value"
+                data-label-pause="@T["AutoScrollPause"].Value">@T["AutoScrollStart"]</button>
+        <button type="button" class="autoscroll-btn autoscroll-slower" aria-label="@T["AutoScrollSlower"].Value"
+                title="@T["AutoScrollSlower"].Value">−</button>
+        <span class="autoscroll-level" aria-live="polite"></span>
+        <button type="button" class="autoscroll-btn autoscroll-faster" aria-label="@T["AutoScrollFaster"].Value"
+                title="@T["AutoScrollFaster"].Value">+</button>
+    </div>
+
     @if (Model.VoicingsJson != null)
     {
         <script type="application/json" id="song-voicings">@Html.Raw(Model.VoicingsJson)</script>
     }
     <script src="~/js/chords.js" asp-append-version="true"></script>
+    <script src="~/js/autoscroll.js" asp-append-version="true"></script>
 }
