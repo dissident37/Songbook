@@ -25,7 +25,7 @@
     <value>+ Добавить песню</value>
   </data>
   <data name="OwnerColumn" xml:space="preserve">
-    <value>Владелец</value>
+    <value>Кто добавил</value>
   </data>
   <data name="HiddenBadge" xml:space="preserve">
     <value>Скрыта</value>

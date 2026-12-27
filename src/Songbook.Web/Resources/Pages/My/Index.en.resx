@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>My songbook</value></data>
+  <data name="NameLabel" xml:space="preserve"><value>Your name on the site</value></data>
+  <data name="NameSave" xml:space="preserve"><value>Save</value></data>
+  <data name="NameHint" xml:space="preserve"><value>Everyone sees this name next to the songs you added.</value></data>
+  <data name="NameMissing" xml:space="preserve"><value>No name yet. Enter one so everyone can see who added your songs. Only the administrator can see your email.</value></data>
+  <data name="NameRule" xml:space="preserve"><value>Name: 1 to 40 characters, without @.</value></data>
+  <data name="OwnTab" xml:space="preserve"><value>My songs</value></data>
+  <data name="SavedTab" xml:space="preserve"><value>Saved</value></data>
+  <data name="OwnEmpty" xml:space="preserve"><value>You have not added any songs yet.</value></data>
+  <data name="SavedEmpty" xml:space="preserve"><value>Nothing here yet. Open a song and click “☆ Add to my songbook”.</value></data>
+  <data name="HiddenBadge" xml:space="preserve"><value>Hidden</value></data>
+  <data name="PrivateBadge" xml:space="preserve"><value>Only visible to you</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Browse" xml:space="preserve"><value>Choose songs</value></data>
+  <data name="AddSong" xml:space="preserve"><value>+ Add song</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Change password</value></data>
+</root>

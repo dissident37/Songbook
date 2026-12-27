@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Mein Songbook</value></data>
+  <data name="NameLabel" xml:space="preserve"><value>Dein Name auf der Website</value></data>
+  <data name="NameSave" xml:space="preserve"><value>Speichern</value></data>
+  <data name="NameHint" xml:space="preserve"><value>Diesen Namen sehen alle bei den Liedern, die du hinzugefügt hast.</value></data>
+  <data name="NameMissing" xml:space="preserve"><value>Noch kein Name angegeben. Trag ihn ein, damit alle sehen, wer deine Lieder hinzugefügt hat. Deine E-Mail sieht nur der Administrator.</value></data>
+  <data name="NameRule" xml:space="preserve"><value>Name: 1 bis 40 Zeichen, ohne @.</value></data>
+  <data name="OwnTab" xml:space="preserve"><value>Meine Lieder</value></data>
+  <data name="SavedTab" xml:space="preserve"><value>Gespeichert</value></data>
+  <data name="OwnEmpty" xml:space="preserve"><value>Du hast noch keine Lieder hinzugefügt.</value></data>
+  <data name="SavedEmpty" xml:space="preserve"><value>Hier ist noch nichts. Öffne ein Lied und klicke auf „☆ In mein Songbook“.</value></data>
+  <data name="HiddenBadge" xml:space="preserve"><value>Ausgeblendet</value></data>
+  <data name="PrivateBadge" xml:space="preserve"><value>Nur für dich sichtbar</value></data>
+  <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
+  <data name="Remove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Browse" xml:space="preserve"><value>Lieder auswählen</value></data>
+  <data name="AddSong" xml:space="preserve"><value>+ Lied hinzufügen</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Passwort ändern</value></data>
+</root>

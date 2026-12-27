@@ -15,10 +15,7 @@ else
         <tr>
             <th>@T["SongColumn"]</th>
             <th>@T["ArtistColumn"]</th>
-            @if (Model.IsAdmin)
-            {
-                <th>@T["OwnerColumn"]</th>
-            }
+            <th>@T["OwnerColumn"]</th>
         </tr>
     </thead>
     <tbody>
@@ -43,10 +40,12 @@ else
                 @song.Artist.Name
                 </a>
             </td>
-            @if (Model.IsAdmin)
-            {
-                <td>@(song.CreatedByUser?.DisplayName ?? song.CreatedByUserId?.ToString() ?? "-")</td>
-            }
+            <td class="text-muted">
+                @* Админ видит и email, остальные — только выбранное имя *@
+                @(Model.IsAdmin
+                    ? song.CreatedByUser?.DisplayName ?? song.CreatedByUserId?.ToString() ?? "—"
+                    : song.CreatedByUser?.PublicName ?? "—")
+            </td>
         </tr>
 }
     </tbody>

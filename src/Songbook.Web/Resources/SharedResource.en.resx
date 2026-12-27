@@ -36,4 +36,5 @@
   <data name="SearchPlaceholder" xml:space="preserve">
     <value>Search...</value>
   </data>
+  <data name="MySongbook" xml:space="preserve"><value>My songbook</value></data>
 </root>

@@ -4,7 +4,7 @@
 
 <h1 class="mb-1">@Model.Song.Title</h1>
 
-<p class="text-muted mb-4">
+<p class="text-muted mb-1">
     @T["ArtistLabel"]:
     <a asp-page="/Artists/Details"
        asp-route-id="@Model.Song.Artist.Id"
@@ -13,29 +13,50 @@
     </a>
 </p>
 
-@if (Model.IsAdmin)
-{
-    <p class="text-muted mb-4">
-        @T["OwnerLabel"]:
-        <span class="fw-semibold">@(Model.Song.CreatedByUser?.DisplayName ?? Model.Song.CreatedByUserId?.ToString() ?? "-")</span>
-    </p>
+@{
+    // Админ видит и email, остальные — только выбранное имя
+    var owner = Model.IsAdmin
+        ? Model.Song.CreatedByUser?.DisplayName ?? Model.Song.CreatedByUserId?.ToString()
+        : Model.Song.CreatedByUser?.PublicName;
+}
+<p class="text-muted mb-3">
+    @T["OwnerLabel"]:
+    <span class="fw-semibold">@(owner ?? T["OwnerUnknown"].Value)</span>
+</p>
 
-    @if (Model.Song.IsHiddenByAdmin)
+<div class="mb-4">
+    @if (User.Identity?.IsAuthenticated == true)
     {
-        <div class="alert alert-warning py-2">
-            <div>
-                <strong>@T["ModerationStatusLabel"]:</strong>
-                @T["HiddenBadge"]
-            </div>
-            @if (!string.IsNullOrWhiteSpace(Model.Song.HiddenReason))
-            {
-                <div>
-                    <strong>@T["HiddenReasonLabel"]:</strong>
-                    @Model.Song.HiddenReason
-                </div>
-            }
-        </div>
+        <form method="post" asp-page-handler="Save" asp-route-id="@Model.Song.Id">
+            <input type="hidden" name="save" value="@(Model.IsSaved ? "false" : "true")" />
+            <button type="submit" class="btn btn-save@(Model.IsSaved ? " is-saved" : "")">
+                @(Model.IsSaved ? "★" : "☆") @(Model.IsSaved ? T["Saved"] : T["Save"])
+            </button>
+        </form>
     }
+    else
+    {
+        <a asp-area="Identity" asp-page="/Account/Login"
+           asp-route-returnUrl="@Url.Page("/Songs/Details", new { id = Model.Song.Id })"
+           class="btn btn-save">☆ @T["Save"]</a>
+    }
+</div>
+
+@if (Model.IsAdmin && Model.Song.IsHiddenByAdmin)
+{
+    <div class="alert alert-warning py-2">
+        <div>
+            <strong>@T["ModerationStatusLabel"]:</strong>
+            @T["HiddenBadge"]
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Song.HiddenReason))
+        {
+            <div>
+                <strong>@T["HiddenReasonLabel"]:</strong>
+                @Model.Song.HiddenReason
+            </div>
+        }
+    </div>
 }
 
 <div class="song-layout">
@@ -63,17 +84,20 @@
 </div>
 
 <div class="mt-4 d-flex gap-2">
-    <a asp-page="Edit"
-       asp-route-id="@Model.Song.Id"
-       class="btn btn-outline-primary">
-        @T["Edit"]
-    </a>
+    @if (Model.CanEdit)
+    {
+        <a asp-page="Edit"
+           asp-route-id="@Model.Song.Id"
+           class="btn btn-outline-primary">
+            @T["Edit"]
+        </a>
 
-    <a asp-page="Delete"
-       asp-route-id="@Model.Song.Id"
-       class="btn btn-outline-danger">
-        @T["Delete"]
-    </a>
+        <a asp-page="Delete"
+           asp-route-id="@Model.Song.Id"
+           class="btn btn-outline-danger">
+            @T["Delete"]
+        </a>
+    }
 
     <a asp-page="/Songs/Index"
        class="btn btn-secondary ms-auto">

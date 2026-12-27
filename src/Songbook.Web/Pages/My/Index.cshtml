@@ -1,0 +1,98 @@
+@page
+@model Songbook.Web.Pages.My.IndexModel
+@inject Microsoft.AspNetCore.Mvc.Localization.IViewLocalizer T
+@{
+    ViewData["Title"] = T["Title"].Value;
+    var songs = Model.ShowSaved ? Model.SavedSongs : Model.OwnSongs;
+}
+
+<h1 class="mb-3">@T["Title"]</h1>
+
+<form method="post" asp-page-handler="Name" asp-route-tab="@Model.Tab" class="mb-4 my-name">
+    <label class="form-label" for="name">@T["NameLabel"]</label>
+    <div class="d-flex gap-2">
+        <input class="form-control" id="name" name="name" value="@Model.PublicName" required
+               maxlength="@Songbook.Web.Pages.My.IndexModel.MaxNameLength" pattern="[^@@]+"
+               title="@T["NameRule"].Value" autocomplete="nickname" />
+        <button type="submit" class="btn btn-outline-secondary">@T["NameSave"]</button>
+    </div>
+    @if (Model.NameInvalid)
+    {
+        <div class="alert alert-danger py-2 mt-2 mb-0" role="alert">@T["NameRule"]</div>
+    }
+    else
+    {
+        <div class="text-muted small mt-1">@(Model.PublicName == null ? T["NameMissing"] : T["NameHint"])</div>
+    }
+</form>
+
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item">
+        <a asp-page="Index" asp-route-tab="" aria-current="@(Model.ShowSaved ? null : "page")"
+           class="nav-link link-body-emphasis@(Model.ShowSaved ? "" : " active")">@T["OwnTab"] (@Model.OwnSongs.Count)</a>
+    </li>
+    <li class="nav-item">
+        <a asp-page="Index" asp-route-tab="saved" aria-current="@(Model.ShowSaved ? "page" : null)"
+           class="nav-link link-body-emphasis@(Model.ShowSaved ? " active" : "")">@T["SavedTab"] (@Model.SavedSongs.Count)</a>
+    </li>
+</ul>
+
+@if (songs.Count == 0)
+{
+    <p class="text-muted">@(Model.ShowSaved ? T["SavedEmpty"] : T["OwnEmpty"])</p>
+}
+else
+{
+    <ul class="list-group mb-3">
+        @foreach (var song in songs)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                <div>
+                    @if (song.IsHiddenByAdmin && !User.IsInRole("Admin"))
+                    {
+                        @* Страница скрытой песни владельцу недоступна, поэтому без ссылки *@
+                        <span class="fw-semibold">@song.Title</span>
+                    }
+                    else
+                    {
+                        <a asp-page="/Songs/Details" asp-route-id="@song.Id" class="fw-semibold text-decoration-none">@song.Title</a>
+                    }
+                    <span class="text-muted">— @song.Artist.Name</span>
+                    @if (song.IsHiddenByAdmin)
+                    {
+                        <span class="badge text-bg-warning ms-1" title="@song.HiddenReason">@T["HiddenBadge"]</span>
+                    }
+                    else if (!song.IsPublic)
+                    {
+                        <span class="badge text-bg-secondary ms-1">@T["PrivateBadge"]</span>
+                    }
+                </div>
+                @if (Model.ShowSaved)
+                {
+                    <form method="post" asp-page="/Songs/Details" asp-page-handler="Save" asp-route-id="@song.Id">
+                        <input type="hidden" name="save" value="false" />
+                        <input type="hidden" name="fromMy" value="true" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">@T["Remove"]</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-page="/Songs/Edit" asp-route-id="@song.Id" class="btn btn-sm btn-outline-secondary">@T["Edit"]</a>
+                }
+            </li>
+        }
+    </ul>
+}
+
+@if (Model.ShowSaved)
+{
+    <a asp-page="/Songs/Index" class="btn btn-primary">@T["Browse"]</a>
+}
+else
+{
+    <a asp-page="/Songs/Create" class="btn btn-primary">@T["AddSong"]</a>
+}
+
+<p class="mt-4 mb-0">
+    <a asp-area="Identity" asp-page="/Account/Manage/ChangePassword">@T["ChangePassword"]</a>
+</p>

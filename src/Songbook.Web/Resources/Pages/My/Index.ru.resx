@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Мой песенник</value></data>
+  <data name="NameLabel" xml:space="preserve"><value>Ваше имя на сайте</value></data>
+  <data name="NameSave" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="NameHint" xml:space="preserve"><value>Это имя видят все рядом с песнями, которые вы добавили.</value></data>
+  <data name="NameMissing" xml:space="preserve"><value>Имя пока не указано. Впишите его, и все увидят, кто добавил ваши песни. Ваш email видит только администратор.</value></data>
+  <data name="NameRule" xml:space="preserve"><value>Имя: от 1 до 40 символов, без знака @.</value></data>
+  <data name="OwnTab" xml:space="preserve"><value>Мои песни</value></data>
+  <data name="SavedTab" xml:space="preserve"><value>Сохранённые</value></data>
+  <data name="OwnEmpty" xml:space="preserve"><value>Вы ещё не добавили ни одной песни.</value></data>
+  <data name="SavedEmpty" xml:space="preserve"><value>Здесь пока пусто. Откройте песню и нажмите «☆ В мой песенник».</value></data>
+  <data name="HiddenBadge" xml:space="preserve"><value>Скрыта</value></data>
+  <data name="PrivateBadge" xml:space="preserve"><value>Видна только вам</value></data>
+  <data name="Edit" xml:space="preserve"><value>Редактировать</value></data>
+  <data name="Remove" xml:space="preserve"><value>Убрать</value></data>
+  <data name="Browse" xml:space="preserve"><value>Выбрать песни</value></data>
+  <data name="AddSong" xml:space="preserve"><value>+ Добавить песню</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Сменить пароль</value></data>
+</root>

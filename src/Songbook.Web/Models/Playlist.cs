@@ -2,6 +2,9 @@ namespace Songbook.Web.Models;
 
 public class Playlist
 {
+    /// <summary>Служебное имя подборки «Мой песенник» — она у каждого пользователя одна.</summary>
+    public const string Favorites = "Favorites";
+
     public int Id { get; set; }
     public string Name { get; set; } = "";
 

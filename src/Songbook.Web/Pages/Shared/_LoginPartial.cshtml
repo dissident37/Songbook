@@ -10,7 +10,7 @@
     var userName = User.Identity?.Name ?? L["Account"].Value;
     var avatarLetter = string.IsNullOrWhiteSpace(userName) ? "?" : userName.Trim()[0].ToString().ToUpperInvariant();
     <li class="nav-item">
-        <a class="nav-link d-flex align-items-center gap-2" asp-area="Identity" asp-page="/Account/Manage/Index">
+        <a class="nav-link d-flex align-items-center gap-2" asp-area="" asp-page="/My/Index">
             <span class="rounded-circle bg-secondary-subtle text-secondary d-inline-flex align-items-center justify-content-center fw-semibold"
                   style="width:32px;height:32px;">@avatarLetter</span>
             <span>@userName</span>

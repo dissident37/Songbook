@@ -22,7 +22,7 @@
     <value>Artist</value>
   </data>
   <data name="OwnerColumn" xml:space="preserve">
-    <value>Owner</value>
+    <value>Added by</value>
   </data>
   <data name="HiddenBadge" xml:space="preserve">
     <value>Hidden</value>

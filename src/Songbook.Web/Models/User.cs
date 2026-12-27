@@ -25,6 +25,13 @@ public class User
     public string? DisplayName { get; set; }
 
     /// <summary>
+    /// Имя, которое можно показывать всем. При первом входе в DisplayName попадает email —
+    /// его другим не показываем, пока человек сам не выберет имя.
+    /// </summary>
+    public string? PublicName =>
+        string.IsNullOrWhiteSpace(DisplayName) || DisplayName.Contains('@') ? null : DisplayName;
+
+    /// <summary>
     /// Alle Songs, die diesem Benutzer gehören.
     /// </summary>
     public List<Song> Songs { get; set; } = new();

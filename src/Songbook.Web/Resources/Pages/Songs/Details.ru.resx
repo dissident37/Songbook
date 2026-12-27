@@ -8,7 +8,7 @@
   <data name="Edit" xml:space="preserve"><value>Редактировать</value></data>
   <data name="Delete" xml:space="preserve"><value>Удалить</value></data>
   <data name="BackToList" xml:space="preserve"><value>Назад к списку</value></data>
-  <data name="OwnerLabel" xml:space="preserve"><value>Владелец</value></data>
+  <data name="OwnerLabel" xml:space="preserve"><value>Кто добавил</value></data>
   <data name="ModerationStatusLabel" xml:space="preserve"><value>Модерация</value></data>
   <data name="HiddenBadge" xml:space="preserve"><value>Скрыта</value></data>
   <data name="HiddenReasonLabel" xml:space="preserve"><value>Причина</value></data>
@@ -16,4 +16,7 @@
   <data name="AutoScrollPause" xml:space="preserve"><value>Пауза</value></data>
   <data name="AutoScrollSlower" xml:space="preserve"><value>Медленнее</value></data>
   <data name="AutoScrollFaster" xml:space="preserve"><value>Быстрее</value></data>
+  <data name="OwnerUnknown" xml:space="preserve"><value>имя не указано</value></data>
+  <data name="Save" xml:space="preserve"><value>В мой песенник</value></data>
+  <data name="Saved" xml:space="preserve"><value>В моём песеннике</value></data>
 </root>

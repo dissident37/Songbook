@@ -407,6 +407,19 @@ span.chord.is-active {
 [data-song-theme="light"] span.chord { color: #b87800; border-bottom-color: #b87800; }
 [data-song-theme="light"] span.chord.is-active { background-color: rgba(184, 120, 0, 0.12); }
 
+/* --- Имя на личной странице --- */
+.my-name { max-width: 480px; }
+
+/* --- Кнопка «В мой песенник» --- */
+.btn-save {
+    border-color: var(--sb-border);
+    color: var(--sb-text);
+}
+.btn-save:hover, .btn-save.is-saved {
+    border-color: var(--sb-chord);
+    color: var(--sb-chord);
+}
+
 /* --- Панель автопрокрутки --- */
 .autoscroll {
     position: fixed;

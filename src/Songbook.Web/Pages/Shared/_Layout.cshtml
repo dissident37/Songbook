@@ -70,6 +70,15 @@
                             @L["Songs"]
                         </a>
                     </li>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li class="nav-item">
+                            <a asp-area="" asp-page="/My/Index" class="nav-link px-2 link-body-emphasis">
+                                @L["MySongbook"]
+                            </a>
+                        </li>
+                    }
                 </ul>
                 <form method="get" asp-page="/Songs/Index" class="col-12 col-lg-auto mb-3 mb-lg-0 me-lg-3" role="search"> <input type="search"
                         name="q" value="@Context.Request.Query["q"]" class="form-control" placeholder="@L["SearchPlaceholder"]" aria-label="@L["SearchPlaceholder"]"> </form>
